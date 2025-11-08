@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flight Prediction Result ✈️</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      min-height: 100vh;
+    }
+    
+    .dark body {
+      background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+    }
+    
+    .result-card {
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .dark .result-card {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+    
+    .price-badge {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    }
+    
+    .weather-card {
+      background: linear-gradient(135deg, rgba(224, 231, 255, 0.7) 0%, rgba(199, 210, 254, 0.7) 100%);
+      backdrop-filter: blur(5px);
+    }
+    
+    .dark .weather-card {
+      background: linear-gradient(135deg, rgba(55, 65, 81, 0.7) 0%, rgba(31, 41, 55, 0.7) 100%);
+    }
+    
+    .food-card {
+      background: linear-gradient(135deg, rgba(254, 242, 242, 0.7) 0%, rgba(254, 226, 226, 0.7) 100%);
+      backdrop-filter: blur(5px);
+    }
+    
+    .dark .food-card {
+      background: linear-gradient(135deg, rgba(55, 65, 81, 0.7) 0%, rgba(31, 41, 55, 0.7) 100%);
+    }
+    
+    .view-more-btn {
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .view-more-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    }
+    
+    .view-more-btn:active {
+      transform: translateY(0);
+    }
+    
+    .view-more-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0) 45%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0) 55%
+      );
+      transform: rotate(30deg);
+      animation: shine 3s infinite;
+    }
+    
+    @keyframes shine {
+      0% { transform: translateX(-100%) rotate(30deg); }
+      100% { transform: translateX(100%) rotate(30deg); }
+    }
+    
+    .info-item {
+      transition: all 0.3s ease;
+    }
+    
+    .info-item:hover {
+      transform: translateX(5px);
+    }
+    
+    .food-item {
+      transition: all 0.3s ease;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    
+    .food-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .dark .food-item {
+      border-bottom: 1px dashed #4a5568;
+    }
+  </style>
+</head>
+<body class="dark:bg-gray-900 transition-colors duration-300 py-10 px-4">
+  <div class="result-card max-w-3xl mx-auto bg-white/80 dark:bg-gray-800/90 rounded-xl p-8 backdrop-blur-sm animate__animated animate__fadeIn">
+    <div class="text-center mb-8">
+      <i class="fas fa-plane-departure text-4xl text-indigo-600 dark:text-indigo-400 mb-4 animate__animated animate__bounceIn"></i>
+      <h2 class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-pink-300">
+        Flight Price Prediction
+      </h2>
+    </div>
+    
+    {% if error %}
+      <div class="bg-red-100 dark:bg-red-900/50 border-l-4 border-red-500 text-red-700 dark:text-red-200 p-4 mb-6 rounded animate__animated animate__shakeX">
+        <p>{{ error }}</p>
+      </div>
+    {% else %}
+      <!-- Price Card -->
+      <div class="price-badge p-6 rounded-xl text-center mb-8 text-white animate__animated animate__fadeInUp">
+        <p class="text-sm font-medium mb-1">Best Price Found</p>
+        <p class="text-5xl font-bold">₹{{ min_price }}</p>
+      </div>
+      
+      <!-- Flight Info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-gray-50/50 dark:bg-gray-700/50 p-5 rounded-lg animate__animated animate__fadeInLeft">
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center">
+            <i class="fas fa-plane mr-2 text-indigo-500"></i> Flight Details
+          </h3>
+          <div class="space-y-3">
+            <p class="info-item flex items-center">
+              <i class="fas fa-tag mr-2 text-pink-500"></i>
+              <span class="font-medium">Airline:</span> {{ flight_name }}
+            </p>
+            <p class="info-item flex items-center">
+              <i class="fas fa-clock mr-2 text-pink-500"></i>
+              <span class="font-medium">Arrival:</span> {{ arrival_time }}
+            </p>
+            <p class="info-item flex items-center">
+              <i class="fas fa-calendar-day mr-2 text-pink-500"></i>
+              <span class="font-medium">Date:</span> {{ journey_date }}
+            </p>
+          </div>
+        </div>
+        
+        <!-- Weather Card -->
+        <div class="weather-card p-5 rounded-lg animate__animated animate__fadeInRight">
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center">
+            <i class="fas fa-cloud-sun mr-2 text-indigo-500"></i> Weather Forecast
+          </h3>
+          <div class="flex items-center">
+            <div class="text-4xl mr-4">
+              {% if "☀️" in weather or "Sunny" in weather %}
+                <i class="fas fa-sun text-yellow-500"></i>
+              {% elif "🌧️" in weather or "Rain" in weather %}
+                <i class="fas fa-cloud-rain text-blue-500"></i>
+              {% elif "⛅" in weather or "Cloudy" in weather %}
+                <i class="fas fa-cloud text-gray-500"></i>
+              {% elif "❄️" in weather or "Cold" in weather %}
+                <i class="fas fa-snowflake text-blue-300"></i>
+              {% else %}
+                <i class="fas fa-cloud-sun text-indigo-400"></i>
+              {% endif %}
+            </div>
+            <div>
+              <p class="text-lg font-medium dark:text-white">{{ weather }}</p>
+              <p class="text-sm text-gray-600 dark:text-gray-300 mt-1">Forecast for {{ destination }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Price Trend Graph -->
+      <div class="bg-gray-50/50 dark:bg-gray-700/50 p-5 rounded-lg mb-8 animate__animated animate__fadeInUp">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center">
+          <i class="fas fa-chart-line mr-2 text-indigo-500"></i> Price Trend
+        </h3>
+        <img src="{{ url_for('static', filename=graph_path) }}" alt="Price Trend Graph" class="w-full rounded-lg border border-gray-200 dark:border-gray-600">
+      </div>
+      
+      <!-- Food Menu -->
+      <div class="food-card p-5 rounded-lg mb-8 animate__animated animate__fadeInUp">
+        <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center">
+          <i class="fas fa-utensils mr-2 text-indigo-500"></i> In-Flight Dining
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {% for category, items in food_menu.items() %}
+            <div>
+              <h4 class="font-medium text-lg mb-2 border-b border-pink-200 dark:border-gray-600 pb-1 dark:text-white">
+                {{ category }}
+              </h4>
+              <ul class="space-y-2">
+                {% for item in items %}
+                  <li class="food-item p-2 rounded">
+                    <div class="flex justify-between items-center">
+                      <span class="dark:text-gray-200">{{ item.name }}</span>
+                      <span class="font-semibold text-pink-600 dark:text-pink-400">₹{{ item.price }}</span>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      
+      <!-- View More Button -->
+      <div class="text-center animate__animated animate__fadeInUp">
+        <form action="/more-info" method="get">
+          <input type="hidden" name="source" value="{{ source }}">
+          <input type="hidden" name="destination" value="{{ destination }}">
+          <input type="hidden" name="start_date" value="{{ start_date }}">
+          <input type="hidden" name="end_date" value="{{ end_date }}">
+          <button type="submit" class="view-more-btn text-white font-bold py-3 px-8 rounded-full">
+            <i class="fas fa-list mr-2"></i> View More Flight Options
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

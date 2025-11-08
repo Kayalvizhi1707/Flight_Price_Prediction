@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <title>All Available Flights ✈️</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+        
+        .dark body {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+        }
+        
+        .flight-card {
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+        
+        .dark .flight-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .route-badge {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .filter-card {
+            background: linear-gradient(135deg, rgba(224, 231, 255, 0.7) 0%, rgba(199, 210, 254, 0.7) 100%);
+            backdrop-filter: blur(5px);
+        }
+        
+        .dark .filter-card {
+            background: linear-gradient(135deg, rgba(55, 65, 81, 0.7) 0%, rgba(31, 41, 55, 0.7) 100%);
+        }
+        
+        .apply-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .apply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+        
+        .apply-btn:active {
+            transform: translateY(0);
+        }
+        
+        .apply-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 45%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 55%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+        
+        .flight-row {
+            transition: all 0.3s ease;
+        }
+        
+        .flight-row:hover {
+            transform: translateX(5px);
+            background: rgba(236, 72, 153, 0.1) !important;
+        }
+        
+        .dark .flight-row:hover {
+            background: rgba(236, 72, 153, 0.2) !important;
+        }
+        
+        .cheapest-badge {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .back-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-3px);
+        }
+    </style>
+</head>
+<body class="dark:bg-gray-900 transition-colors duration-300 min-h-screen py-10 px-4">
+    <div class="max-w-6xl mx-auto animate__animated animate__fadeIn">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-plane text-3xl text-indigo-600 dark:text-indigo-400 animate__animated animate__bounceIn"></i>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-pink-300">
+                    All Available Flights
+                </h1>
+            </div>
+            <button onclick="toggleTheme()" class="bg-gray-200/80 dark:bg-gray-700/80 text-gray-800 dark:text-gray-200 px-3 py-2 rounded-full text-sm hover:shadow-lg transition-all">
+                <i class="fas fa-moon dark:fa-sun"></i>
+            </button>
+        </div>
+
+        {% if error %}
+            <div class="bg-red-100/80 dark:bg-red-900/50 border-l-4 border-red-500 text-red-700 dark:text-red-200 p-4 mb-6 rounded animate__animated animate__shakeX">
+                <h2 class="text-xl font-semibold mb-2 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>Error
+                </h2>
+                <p>{{ error }}</p>
+                <div class="mt-4">
+                    <a href="/" class="text-blue-500 hover:underline flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <!-- Route Info -->
+            <div class="route-badge p-5 rounded-xl text-white mb-8 animate__animated animate__fadeInUp">
+                <div class="flex items-center justify-center space-x-4">
+                    <i class="fas fa-route text-2xl"></i>
+                    <div class="text-center">
+                        <h2 class="text-xl font-semibold">{{ source }} → {{ destination }}</h2>
+                        <p class="flex items-center justify-center mt-1">
+                            <i class="fas fa-calendar-day mr-2"></i>
+                            {{ start_date }} to {{ end_date }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sort/Filter Section -->
+            <div class="filter-card p-5 rounded-lg mb-8 animate__animated animate__fadeIn">
+                <div class="flex flex-wrap gap-4 items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1 dark:text-gray-300">Sort By</label>
+                            <select id="sort" class="bg-white/80 dark:bg-gray-700/80 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                                <option value="price_asc">Price (Low to High)</option>
+                                <option value="price_desc">Price (High to Low)</option>
+                                <option value="date_asc">Date (Oldest First)</option>
+                                <option value="date_desc">Date (Newest First)</option>
+                            </select>
+                        </div>
+                        <button onclick="applyFilters()" class="apply-btn text-white font-medium px-5 py-2.5 rounded-lg mt-1">
+                            <i class="fas fa-filter mr-2"></i>Apply Filters
+                        </button>
+                    </div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">
+                        <i class="fas fa-info-circle mr-1"></i> Found {{ flights|length }} flights
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flights Table -->
+            <div class="flight-card overflow-x-auto rounded-xl bg-white/80 dark:bg-gray-800/90 backdrop-blur-sm animate__animated animate__fadeInUp">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-pink-500 to-purple-600 text-white">
+                        <tr>
+                            <th class="py-4 px-6 text-left rounded-tl-xl">
+                                <i class="fas fa-plane-departure mr-2"></i>Flight
+                            </th>
+                            <th class="py-4 px-6 text-left">
+                                <i class="fas fa-clock mr-2"></i>Arrival
+                            </th>
+                            <th class="py-4 px-6 text-left">
+                                <i class="fas fa-calendar-day mr-2"></i>Date
+                            </th>
+                            <th class="py-4 px-6 text-left rounded-tr-xl">
+                                <i class="fas fa-tag mr-2"></i>Price
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for flight in flights %}
+                        <tr class="flight-row {% if flight['Predicted_Price'] == min_price %}bg-green-100/50 dark:bg-green-900/50{% else %}bg-white/50 dark:bg-gray-700/50{% endif %}">
+                            <td class="py-4 px-6">
+                                <div class="flex items-center">
+                                    <i class="fas fa-plane text-indigo-500 mr-3"></i>
+                                    <span>{{ flight['Airline'] }}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-6 dark:text-gray-300">
+                                <i class="far fa-clock text-pink-500 mr-2"></i>
+                                {{ flight['Arrival_Time'] }}
+                            </td>
+                            <td class="py-4 px-6 dark:text-gray-300">
+                                <i class="far fa-calendar text-pink-500 mr-2"></i>
+                                {{ flight['Journey_Date'] }}
+                            </td>
+                            <td class="py-4 px-6 font-semibold {% if flight['Predicted_Price'] == min_price %}text-green-700 dark:text-green-300{% else %}text-gray-800 dark:text-gray-200{% endif %}">
+                                <div class="flex items-center">
+                                    <i class="fas fa-rupee-sign mr-1"></i>
+                                    {{ flight['Predicted_Price'] | round(2) }}
+                                    {% if flight['Predicted_Price'] == min_price %}
+                                        <span class="cheapest-badge ml-3 px-2 py-1 bg-green-500 text-white text-xs rounded-full">
+                                            <i class="fas fa-crown mr-1"></i>Cheapest
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Back Button -->
+            <div class="mt-8 text-center animate__animated animate__fadeIn">
+                <a href="/" class="back-btn inline-flex items-center px-4 py-2 bg-gray-200/80 dark:bg-gray-700/80 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300/80 dark:hover:bg-gray-600/80 transition-all">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Set the selected sort option based on URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sortBy = urlParams.get('sort');
+            if (sortBy) {
+                document.getElementById('sort').value = sortBy;
+            }
+            
+            // Add animation to table rows
+            const rows = document.querySelectorAll('.flight-row');
+            rows.forEach((row, index) => {
+                row.style.animationDelay = `${index * 0.05}s`;
+                row.classList.add('animate__animated', 'animate__fadeIn');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <title>Flight Price Predictor ✈️</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 5s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    },
+                    backgroundImage: {
+                        'sky-light': "radial-gradient(circle at center, #a5b4fc 0%, #e0e7ff 50%, #f0f9ff 100%)",
+                        'sky-dark': "radial-gradient(circle at center, #1e3a8a 0%, #1e1b4b 50%, #0c0a1e 100%)",
+                        'cloud-pattern': "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxkZWZzPjxwYXR0ZXJuIGlkPSJwYXR0ZXJuIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMyIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4xIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSIzMCIgcj0iNCIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4xIi8+PGNpcmNsZSBjeD0iODAiIGN5PSIyMCIgcj0iNSIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC4xIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI3BhdHRlcm4pIi8+PC9zdmc+')"
+                    }
+                }
+            }
+        };
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            html.setAttribute('data-theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        async function fetchDestinations() {
+            const source = document.getElementById("source").value;
+            const destinationSelect = document.getElementById("destination");
+            destinationSelect.innerHTML = `<option value="" class="animate-pulse">Loading destinations...</option>`;
+            
+            try {
+                const response = await fetch(`/get-destinations?source=${encodeURIComponent(source)}`);
+                const data = await response.json();
+                
+                destinationSelect.innerHTML = `<option value="">Select Destination</option>`;
+                data.destinations.forEach(city => {
+                    const option = document.createElement("option");
+                    option.value = city;
+                    option.textContent = city;
+                    destinationSelect.appendChild(option);
+                });
+                
+                // Animate when options load
+                destinationSelect.classList.add('animate__animated', 'animate__fadeIn');
+                setTimeout(() => {
+                    destinationSelect.classList.remove('animate__animated', 'animate__fadeIn');
+                }, 1000);
+            } catch (error) {
+                destinationSelect.innerHTML = `<option value="" class="text-red-500">Error loading destinations</option>`;
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        
+        .form-container {
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        }
+        
+        .airplane-icon {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        select, input {
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+        
+        .predict-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+        
+        .predict-btn:active {
+            transform: translateY(0);
+        }
+        
+        .predict-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 45%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 55%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+        
+        .theme-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .theme-btn:hover {
+            transform: rotate(30deg);
+        }
+        
+        .dark .form-container {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-sky-light dark:bg-sky-dark bg-cloud-pattern min-h-screen flex items-center justify-center transition-all duration-500">
+    <div class="form-container bg-white/80 dark:bg-gray-800/90 rounded-xl p-8 w-full max-w-lg transition-all duration-500 backdrop-blur-sm">
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-plane-departure airplane-icon text-3xl text-indigo-600 dark:text-indigo-400"></i>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-pink-300">
+                    Flight Price Predictor
+                </h1>
+            </div>
+            <button onclick="toggleTheme()" class="theme-btn bg-gray-200/80 dark:bg-gray-700/80 text-gray-800 dark:text-gray-200 px-3 py-2 rounded-full text-sm hover:shadow-lg transition-all">
+                <i class="fas fa-moon dark:fa-sun"></i>
+            </button>
+        </div>
+
+        <form action="/predict" method="POST" class="space-y-5">
+            <div class="animate__animated animate__fadeIn">
+                <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 flex items-center">
+                    <i class="fas fa-map-marker-alt mr-2 text-indigo-500"></i> Departure City
+                </label>
+                <select name="source" id="source" required onchange="fetchDestinations()" 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <option value="">Select Departure City</option>
+                    <option value="Amsterdam">Amsterdam</option>
+                    <option value="Seoul">Seoul</option>
+                    <option value="Tokyo">Tokyo</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangkok">Bangkok</option>
+                    <option value="Mexico City">Mexico City</option>
+                    <option value="Berlin">Berlin</option>
+                    <option value="Singapore">Singapore</option>
+                    <option value="Rome">Rome</option>
+                    <option value="Toronto">Toronto</option>
+                    <option value="Istanbul">Istanbul</option>
+                    <option value="Chicago">Chicago</option>
+                    <option value="Sydney">Sydney</option>
+                </select>
+            </div>
+            
+            <div class="animate__animated animate__fadeIn animate__delay-1s">
+                <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 flex items-center">
+                    <i class="fas fa-location-arrow mr-2 text-indigo-500"></i> Destination City
+                </label>
+                <select name="destination" id="destination" required 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <option value="">Select Destination City</option>
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="animate__animated animate__fadeIn animate__delay-2s">
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 flex items-center">
+                        <i class="far fa-calendar-alt mr-2 text-indigo-500"></i> Departure Date
+                    </label>
+                    <input type="date" name="start_date" required 
+                           class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+                
+                <div class="animate__animated animate__fadeIn animate__delay-3s">
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2 flex items-center">
+                        <i class="far fa-calendar-check mr-2 text-indigo-500"></i> Return Date
+                    </label>
+                    <input type="date" name="end_date" required 
+                           class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700/50 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                </div>
+            </div>
+            
+            <div class="pt-2 text-center animate__animated animate__fadeIn animate__delay-4s">
+                <button type="submit" class="predict-btn text-white font-bold py-3 px-8 rounded-full transition-all">
+                    <i class="fas fa-search-dollar mr-2"></i> Predict Flight Prices
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Add animation to form elements when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('select, input');
+            inputs.forEach((input, index) => {
+                input.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelector('input[name="start_date"]').min = today;
+            document.querySelector('input[name="end_date"]').min = today;
+        });
+    </script>
+</body>
+</html>
